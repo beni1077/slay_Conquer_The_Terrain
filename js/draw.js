@@ -4,7 +4,20 @@ import { getPlayer } from "./player.js";
 
 export const houseImage = new Image();
 houseImage.src = "./images/house.png";
-
+export const peasantImage = new Image();
+peasantImage.src = "./images/peasant.png";
+export const spearmanImage = new Image();
+spearmanImage.src = "./images/spearman.png";
+export const knightImage = new Image();
+knightImage.src = "./images/knight.png";
+export const baronImage = new Image();
+baronImage.src = "./images/baron.png";
+const soldeirImages = {
+    1: peasantImage,
+    2: spearmanImage,
+    3: knightImage,
+    4: baronImage
+}
 //drawing one hexagon
 export function drawHexagon(ctx, x, y, size, color) {
     ctx.beginPath();
@@ -62,6 +75,7 @@ export function drawMap(ctx, selectedTile, territories) {
 
         drawHexagon(ctx, position.x, position.y, hexSize, color)
     }
+    drawSoldeirs(ctx);
     drawCapital(ctx, territories);
 }
 
@@ -85,5 +99,23 @@ function drawCapital(ctx, territories) {
         }
         let position = hexToPixel(capitalTile.q, capitalTile.r);
         drawImage(ctx, houseImage, position.x, position.y);
+    }
+}
+
+//drawing the soldiers if allowed
+function drawSoldeirs(ctx) {
+    for (let tile of tiles.values()) {
+        if (tile.unit == null) {
+            continue;
+        }
+        let position = hexToPixel(tile.q, tile.r);
+        let strength = tile.unit.strength;
+        let image = soldeirImages[strength];
+
+        if (tile.owner == 0 && tile.unit.moved == true) {
+            ctx.globalAlpha = 0.5;
+        }
+        drawImage(ctx, image, position.x, position.y);
+        ctx.globalAlpha = 1;
     }
 }

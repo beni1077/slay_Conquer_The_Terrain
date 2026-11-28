@@ -2,8 +2,8 @@ import { drawMap } from "./draw.js";
 import { hexKey, pixelToHex } from "./hex.js";
 import { generateMap } from "./map.js";
 import { createPlayers } from "./player.js";
-import { calculateTerritories } from "./territory.js";
-
+import { calculateTerritories, getTileTerritory } from "./territory.js";
+import { recruitUnit } from "./units.js";
 
 export class gameEngine {
     constructor(state, ctx) { //creates an initial object when a new instance of the class is created
@@ -31,6 +31,25 @@ export class gameEngine {
             return null;
         }
         return tile;
+    }
+    getSelectedTerritory() { //finds selected territory from selectedtile
+        let tile = this.getSelectedTile();
+        let territory = getTileTerritory(tile, this.state.territories);
+        return territory;
+    }
+    handleRecruitment(strenght) {//handles recruiting in engine
+        let tile = this.getSelectedTile();
+        let territory = this.getSelectedTerritory();
+        let recruitedUunit = recruitUnit(tile, territory, strenght, this.state.currentPlayer);
+        if (recruitedUunit == true) {
+            this.state.selectedUnitKey = null;
+            console.log("Recruited for 10 gold");
+            console.log(tile.unit);
+            console.log(territory.gold);
+        }
+        else {
+            console.log("Cant recruit");
+        }
     }
     recalculateTerritories(initilaSetup = false) {//connects the result from calculateTerritories to the game engine
         let result = calculateTerritories(this.state.tiles, this.state.nextTerritoryId, initilaSetup);
@@ -72,8 +91,10 @@ export class gameEngine {
             case "canvasClick":
                 this.handleCanvasClick(action.x, action.y);
                 break;
+            case "recruitUnit":
+                this.handleRecruitment(action.strength);
+                break;
             default: console.log("I messed up something...unknown action", action.type);
-
         }
     }
     draw() {

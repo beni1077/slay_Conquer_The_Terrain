@@ -1,4 +1,4 @@
-import { houseImage } from "./draw.js";
+import { houseImage, peasantImage, spearmanImage, knightImage, baronImage } from "./draw.js";
 import { gameEngine } from "./engine.js";
 import { createGameState } from "./state.js";
 
@@ -9,6 +9,18 @@ let game = new gameEngine(state, ctx);
 houseImage.onload = function drawHouse() {
     game.draw();
 }
+peasantImage.onload = function drawPeasant() {
+    game.draw();
+}
+spearmanImage.onload = function drawSpearman() {
+    game.draw();
+}
+knightImage.onload = function drawKnight() {
+    game.draw();
+}
+baronImage.onload = function drawBaron() {
+    game.draw();
+}
 
 canvas.addEventListener("click", function mouseClick(event) {
     let action = {
@@ -17,6 +29,15 @@ canvas.addEventListener("click", function mouseClick(event) {
         y: event.offsetY
     }
     game.input(action);
+})
+document.addEventListener("keydown", function recruitInput(event) {
+    if (event.key == "r") {
+        let action = {
+            type: "recruitUnit",
+            strength: 1
+        }
+        game.input(action);
+    }
 })
 
 let action = {
