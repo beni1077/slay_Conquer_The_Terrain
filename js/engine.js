@@ -2,6 +2,7 @@ import { drawMap } from "./draw.js";
 import { hexKey, pixelToHex } from "./hex.js";
 import { generateMap } from "./map.js";
 import { createPlayers } from "./player.js";
+import { calculateTerritories } from "./territory.js";
 
 export class gameEngine {
     constructor(state, ctx) { //creates an initial object when a new instance of the class is created
@@ -30,6 +31,11 @@ export class gameEngine {
         }
         return tile;
     }
+    recalculateTerritories() {//connects the result from calculateTerritories to the game engine
+        let result = calculateTerritories(this.state.tiles, this.state.nextTerritoryId);
+        this.state.territories = result.territories;
+        this.state.nextTerritoryId = result.nextId;
+    }
     newGame(aiCount) { //resets everything for a new game
         if ((aiCount != 1 && aiCount != 2 && aiCount != 3 && aiCount != 4 && aiCount != 5)) {
             aiCount = 5;
@@ -44,6 +50,10 @@ export class gameEngine {
         this.state.winner = null;
         this.state.territories = new Map();
         this.state.nextTerritoryId = 1;
+
+        this.recalculateTerritories();
+        console.log(this.state.territories);
+        console.log(this.state.nextTerritoryId);
     }
 
     //input, update, draw mathods as main engine
@@ -69,7 +79,7 @@ export class gameEngine {
         }
     }
     draw() {
-        drawMap(this.ctx, this.state.selectedTile);
+        drawMap(this.ctx, this.state.selectedTile, this.state.territories);
     }
 
 }

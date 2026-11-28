@@ -10,7 +10,12 @@ function createTile(q, r) {
         q: q,
         r: r,
         owner: null,
-        terrain: "grass"
+        terrain: "grass",
+        territoryId: null,
+        unit: null,
+        castle: false,
+        tree: false,
+        grave: false
     }
     return tile;
 }
