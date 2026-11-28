@@ -44,7 +44,7 @@ export function drawHexagon(ctx, x, y, size, color) {
 }
 
 //drawing multiple hexagons
-export function drawMap(ctx, selectedTile, territories) {
+export function drawMap(ctx, selectedTile, territories, selectedUnitKey) {
     ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
     for (let tile of tiles.values()) {
         let q = tile.q;
@@ -62,15 +62,18 @@ export function drawMap(ctx, selectedTile, territories) {
             color = "darkgray";
         }
 
-        if (tile.owner != null) {
+        if (tile.owner != null) {//setting tile color to playercolor
             let currentPlayer = getPlayer(tile.owner);
             if (currentPlayer != undefined) {
                 color = currentPlayer.color
             }
         }
         let key = hexKey(tile.q, tile.r);
-        if (key == selectedTile) {
+        if (key == selectedTile) {//highlighting selected tile
             color = "yellow";
+        }
+        if (key == selectedUnitKey && tile.unit != null) {
+            color = "lightblue"
         }
 
         drawHexagon(ctx, position.x, position.y, hexSize, color)

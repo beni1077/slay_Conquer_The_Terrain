@@ -3,7 +3,8 @@ import { hexKey, pixelToHex } from "./hex.js";
 import { generateMap } from "./map.js";
 import { createPlayers } from "./player.js";
 import { calculateTerritories, getTileTerritory } from "./territory.js";
-import { recruitUnit } from "./units.js";
+import { recruitUnit, unitNames } from "./units.js";
+import { isMoveValid, executeMove } from "./combat.js";
 
 export class gameEngine {
     constructor(state, ctx) { //creates an initial object when a new instance of the class is created
@@ -17,10 +18,52 @@ export class gameEngine {
 
         if (currentTile == undefined) {
             this.state.selectedTile = null;
+            this.state.selectedUnitKey = null;
             return;
         }
         this.state.selectedTile = key;
-        console.log(this.state.selectedTile);
+        this.handleTileClick(key, currentTile);
+    }
+    handleTileClick(key, toTile) {//decides what happens on click, depending on whether a soldier is selected or not
+        let selectedKey = this.state.selectedUnitKey;
+
+        if (selectedKey == null) {//select the unit
+            if (toTile.unit != null && toTile.owner == this.state.currentPlayer && toTile.unit.moved == false) {
+                this.state.selectedUnitKey = key;
+                console.log("Soldier selected");
+            }
+            return
+        }
+        if (selectedKey == key) {//deselect hte unit
+            this.state.selectedUnitKey = null;
+            console.log("soldier deselected");
+            return;
+        }
+        let fromTile = this.state.tiles.get(selectedKey); //retrieve previously selected soldier
+        if (fromTile == undefined || fromTile.unit == null) {//safety check
+            this.state.selectedUnitKey = null;
+            return;
+        }
+        let move = isMoveValid(fromTile, toTile, this.state);
+        if (move.isValid == false) { //validate move
+            console.log(move.reason);
+            return;
+        }
+        let moved = executeMove(fromTile, toTile, move, this.state);
+        if (moved == false) {
+            console.log("Move failed");
+            return;
+        }
+        if (move.type == "move") {
+            this.state.selectedUnitKey = key; //update selected unit's key after successful movement
+            console.log("soldier in new position")
+        }
+        else if (move.type == "merge") {
+            this.state.selectedUnitKey = null; //deselecting if cant move
+            if (toTile.unit != null && toTile.unit.moved == false) {//reselecting if can move
+                this.state.selectedUnitKey = key;
+            }
+        }
     }
     getSelectedTile() { //return selected tile if exists
         if (this.state.selectedTile == null) {
@@ -98,7 +141,7 @@ export class gameEngine {
         }
     }
     draw() {
-        drawMap(this.ctx, this.state.selectedTile, this.state.territories);
+        drawMap(this.ctx, this.state.selectedTile, this.state.territories, this.state.selectedUnitKey);
     }
 
 }
