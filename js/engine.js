@@ -4,6 +4,7 @@ import { generateMap } from "./map.js";
 import { createPlayers } from "./player.js";
 import { calculateTerritories } from "./territory.js";
 
+
 export class gameEngine {
     constructor(state, ctx) { //creates an initial object when a new instance of the class is created
         this.state = state;
@@ -31,8 +32,8 @@ export class gameEngine {
         }
         return tile;
     }
-    recalculateTerritories() {//connects the result from calculateTerritories to the game engine
-        let result = calculateTerritories(this.state.tiles, this.state.nextTerritoryId);
+    recalculateTerritories(initilaSetup = false) {//connects the result from calculateTerritories to the game engine
+        let result = calculateTerritories(this.state.tiles, this.state.nextTerritoryId, initilaSetup);
         this.state.territories = result.territories;
         this.state.nextTerritoryId = result.nextId;
     }
@@ -50,10 +51,7 @@ export class gameEngine {
         this.state.winner = null;
         this.state.territories = new Map();
         this.state.nextTerritoryId = 1;
-
-        this.recalculateTerritories();
-        console.log(this.state.territories);
-        console.log(this.state.nextTerritoryId);
+        this.recalculateTerritories(true);
     }
 
     //input, update, draw mathods as main engine

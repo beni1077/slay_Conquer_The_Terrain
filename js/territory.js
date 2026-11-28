@@ -45,7 +45,7 @@ export function findConnectedGroups(tiles) {
 }
 
 //converting groups into territories
-export function calculateTerritories(tiles, nextId) {
+export function calculateTerritories(tiles, nextId, initilaSetup = false) {
     let groups = findConnectedGroups(tiles);
     let territories = new Map();
 
@@ -61,8 +61,12 @@ export function calculateTerritories(tiles, nextId) {
         if (groupSize >= 2) {
             isGroupActive = true;
         }
+        let gold = 0;
         let capitalKey = null;
         if (isGroupActive == true) {
+            if (initilaSetup == true) {
+                gold = 10;
+            }
             capitalKey = chooseCapital(group.tileKeys, tiles);
             let capitalTile = tiles.get(capitalKey);
             capitalTile.tree = false;
@@ -74,9 +78,9 @@ export function calculateTerritories(tiles, nextId) {
             owner: group.owner,
             tileKeys: group.tileKeys,
             size: groupSize,
-            gold: 0,
+            gold: gold,
             capitalKey: capitalKey,
-            active: isGroupActive
+            active: isGroupActive,
         }
         territories.set(currentId, territory);
         for (let key of group.tileKeys) {//assing current territory ids to its tiles
@@ -161,3 +165,4 @@ function chooseCapital(tileKeys, tiles) {
     }
     return bestTileKey;
 }
+
