@@ -64,6 +64,10 @@ export class gameEngine {
                 this.state.selectedUnitKey = key;
             }
         }
+        else if (move.type == "capture") {
+            this.state.selectedUnitKey = null;//deselect soldier
+            console.log("Captured");
+        }
     }
     getSelectedTile() { //return selected tile if exists
         if (this.state.selectedTile == null) {

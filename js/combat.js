@@ -1,21 +1,24 @@
 import { hexKey } from "./hex.js";
 import { maxStrength } from "./units.js";
+import { castleDefense } from "./buildings.js";
+import { getTerrainDetails } from "./terrain.js";
+import { getNeighbors } from "./map.js";
 
 //checks all condition and only return true if the move is valid
 export function isMoveValid(fromTile, toTile, state) {
     if (fromTile == undefined || toTile == undefined) {
         return { isValid: false, reason: "Tile not existing" };
     }
-    if (fromTile == toTile) {
+    else if (fromTile == toTile) {
         return { isValid: false, reason: "Can not move to the same tile" };
     }
-    if (fromTile.unit == null) {
+    else if (fromTile.unit == null) {
         return { isValid: false, reason: "No soldier on the tile" };
     }
-    if (fromTile.owner != state.currentPlayer) {
+    else if (fromTile.owner != state.currentPlayer) {
         return { isValid: false, reason: "This is not your soldier" }
     }
-    if (fromTile.unit.moved == true) {
+    else if (fromTile.unit.moved == true) {
         return { isValid: false, reason: "Soldier already moved" };
     }
     let territory = state.territories.get(fromTile.territoryId);
@@ -42,7 +45,16 @@ export function isMoveValid(fromTile, toTile, state) {
         }
         return { isValid: true, type: "move" }
     }
-    return { isValid: false, reason: "Cant attack yet" };
+    let isBordering = isTileBordersTerritory(toTile, territory, state.tiles);
+    if (isBordering == false) { //checking if an attack is valid or not
+        return { isValid: false, reason: "Invalid target" };
+    }
+    let defenseStrength = getDefenseStrength(toTile, state.tiles, state.territories);
+    let attackStrength = fromTile.unit.strength;
+    if (attackStrength <= defenseStrength) {//attacking
+        return { isValid: false, reason: "Attackingstrength is too low" };
+    }
+    return { isValid: true, type: "capture" };
 }
 
 //executes the moved IF valid
@@ -67,6 +79,77 @@ export function executeMove(fromTile, toTile, move, state) {
         toTile.grave = false;
 
         return true;
+    }
+    if (move.type == "capture") {
+        let defendingTerritory = state.territories.get(toTile.territoryId);
+        let targetKey = hexKey(toTile.q, toTile.r);
+        if (defendingTerritory != undefined && defendingTerritory.active == true) {
+            if (defendingTerritory.owner != state.currentPlayer && defendingTerritory.capitalKey == targetKey) { //destroying capital
+                defendingTerritory.gold = 0;
+            }
+        }
+        toTile.owner = state.currentPlayer;
+        toTile.castle = false;
+        toTile.tree = false;
+        toTile.grave = false;
+        toTile.unit = {
+            strength: soldier.strength,
+            moved: true
+        }
+        fromTile.unit = null;
+        return true;
+    }
+    return false;
+}
+
+//return a tile's total defensive strength
+export function getDefenseStrength(tile, tiles, territories) {
+    if (tile == null || tile.owner == null) {
+        return 0;
+    }
+    let defenseStrength = 0;
+    if (tile.unit != null) {
+        let terrainDetails = getTerrainDetails(tile.terrain);//unit standing ona tile
+        defenseStrength = tile.unit.strength + terrainDetails.defense;
+    }
+    let territory = territories.get(tile.territoryId);
+    let key = hexKey(tile.q, tile.r);
+    if (territory != undefined && territory.active == true) { //capital's defense
+        if (territory.capitalKey == key && defenseStrength < 1) {
+            defenseStrength = 1
+        }
+    }
+    if (tile.castle == true && castleDefense > defenseStrength) {//castle defense
+        defenseStrength = castleDefense;
+    }
+    let neighbors = getNeighbors(tile.q, tile.r);
+    for (let neighbor of neighbors) {
+        if (neighbor.owner != tile.owner) {
+            continue;
+        }
+        if (neighbor.unit != null) { //if a friendly unit is neghboring
+            let unitStrenght = neighbor.unit.strength;
+            if (unitStrenght > defenseStrength) {
+                defenseStrength = unitStrenght;
+            }
+        }
+        if (neighbor.castle == true && castleDefense > defenseStrength) { //neighboring castle
+            defenseStrength = castleDefense;
+        }
+    }
+    return defenseStrength;
+}
+
+//return boolean based on if a soldier's territory touches the targetTile
+export function isTileBordersTerritory(targetTile, territory, tiles) {
+    if (targetTile == null || territory == null) {
+        return false;
+    }
+    let neighbors = getNeighbors(targetTile.q, targetTile.r);
+    for (let neighbor of neighbors) {
+        if (neighbor.owner == territory.owner && neighbor.territoryId == territory.id) {
+            return true;
+        }
     }
     return false;
 }
