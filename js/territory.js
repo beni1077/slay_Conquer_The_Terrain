@@ -45,17 +45,29 @@ export function findConnectedGroups(tiles) {
 }
 
 //converting groups into territories
-export function calculateTerritories(tiles, nextId, initilaSetup = false) {
+export function calculateTerritories(tiles, oldTerritories, nextId, initilaSetup = false) {
     let groups = findConnectedGroups(tiles);
     let territories = new Map();
+    let inherited = matchOldTerritories(groups, oldTerritories);
 
     for (let tile of tiles.values()) { //resetting territory id-s
         tile.territoryId = null;
     }
-    for (let group of groups) { //create one territtory per connected group
-        let currentId = nextId;
-        nextId += 1;
-        let groupSize = group.tileKeys.length;
+    for (let i = 0; i < groups.length; i++) { //create one territtory per connected group
+        let currentGroup = groups[i];
+        let parents = inherited.get(i);
+        if (parents == undefined) {
+            parents = [];
+        }
+        let currentId = null;
+        if (parents.length > 0) {  //if has parents, inherit id
+            currentId = parents[0].id;
+        }
+        else { //else get a new id
+            currentId = nextId;
+            nextId += 1;
+        }
+        let groupSize = currentGroup.tileKeys.length;
         let isGroupActive = false;
 
         if (groupSize >= 2) {
@@ -64,26 +76,37 @@ export function calculateTerritories(tiles, nextId, initilaSetup = false) {
         let gold = 0;
         let capitalKey = null;
         if (isGroupActive == true) {
-            if (initilaSetup == true) {
+            if (parents.length > 0) {
+                for (let parent of parents) { //one group inherit all gold form all parents
+                    gold += parent.gold;
+                }
+                capitalKey = findExistingCapital(parents, currentGroup, tiles);
+            }
+            else if (initilaSetup == true) {
                 gold = 10;
             }
-            capitalKey = chooseCapital(group.tileKeys, tiles);
+            if (capitalKey == null) {//only choose new capital when neccessary
+                capitalKey = chooseCapital(currentGroup.tileKeys, tiles);
+            }
             let capitalTile = tiles.get(capitalKey);
             capitalTile.tree = false;
             capitalTile.grave = false;
             capitalTile.castle = false;
+            if (capitalTile.unit != null) {
+                moveSoldierAwayFromCapital(capitalTile, currentGroup.tileKeys, tiles);
+            }
         }
         let territory = {
             id: currentId,
-            owner: group.owner,
-            tileKeys: group.tileKeys,
+            owner: currentGroup.owner,
+            tileKeys: currentGroup.tileKeys,
             size: groupSize,
             gold: gold,
             capitalKey: capitalKey,
             active: isGroupActive,
         }
         territories.set(currentId, territory);
-        for (let key of group.tileKeys) {//assing current territory ids to its tiles
+        for (let key of currentGroup.tileKeys) {//assing current territory ids to its tiles
             let tile = tiles.get(key);
             tile.territoryId = currentId;
         }
@@ -166,3 +189,82 @@ function chooseCapital(tileKeys, tiles) {
     return bestTileKey;
 }
 
+//determines which new territory should inherit the properties of an old territroy after map change
+function matchOldTerritories(newGroups, oldTerritories) { //compare the map before and after combat
+    let inherited = new Map(); //stores which old territories belong to each new grouő
+    for (let oldTerritory of oldTerritories.values()) { //examine every old territory
+        let bestGroup = -1; //index of best matching group
+        let bestNumberOfMatchingTiles = 0; //largest number of matching tiles
+        let oldKeys = new Set(oldTerritory.tileKeys); //contains all the old territory's tilekeys
+
+        for (let i = 0; i < newGroups.length; i++) {//examine every new territory to the currenct old territory
+            let group = newGroups[i];
+            if (group.owner != oldTerritory.owner) {//ignore opponent groups
+                continue;
+            }
+            let numberOfMatchingTiles = 0; //curremt matching tiles
+            for (let key of group.tileKeys) {//count matching tiles
+                if (oldKeys.has(key)) {
+                    numberOfMatchingTiles += 1;
+
+                }
+            }
+            if (numberOfMatchingTiles > bestNumberOfMatchingTiles) {//store the best goup
+                bestNumberOfMatchingTiles = numberOfMatchingTiles;
+                bestGroup = i;
+            }
+        }
+        if (bestGroup != -1) {//if not no surviving tiles
+            if (inherited.has(bestGroup) != true) {//if winning group doesnt have a new map yet
+                inherited.set(bestGroup, []); //create and store it
+            }
+            let parents = inherited.get(bestGroup);//ancestor of a newly created group
+            parents.push(oldTerritory); //store the ancestors
+        }
+    }
+    return inherited;
+}
+
+//searches for and returns an existing capital tileKey
+function findExistingCapital(parents, group, tiles) {
+    for (let parent of parents) {
+        if (parent.capitalKey == null) {
+            continue;
+        }
+        if (group.tileKeys.includes(parent.capitalKey) == false) {  //ensure the capital still belongs to the group
+            continue;
+        }
+        let tile = tiles.get(parent.capitalKey);
+        if (isCapitalTileFree(tile) == true) { //ensure the capital is unoccupied
+            return parent.capitalKey;
+        }
+    }
+    return null;
+}
+
+//moves a soldier to another tile when a capital is created there
+function moveSoldierAwayFromCapital(capitalTile, tileKeys, tiles) {
+    let soldier = capitalTile.unit;
+    if (soldier == null) {
+        return;
+    }
+    let bestTileToMoveTo = null;
+    let bestDistance = 0;
+    for (let key of tileKeys) {
+        let currentTile = tiles.get(key);
+        if (currentTile == capitalTile || currentTile.unit != null || currentTile.castle == true) {
+            continue;
+        }
+        let distance = hexDistance(capitalTile.q, capitalTile.r, currentTile.q, currentTile.r);
+        if (bestTileToMoveTo == null || distance < bestDistance) { //if currentcandidate is better than previouses then set it to best
+            bestDistance = distance;
+            bestTileToMoveTo = currentTile;
+        }
+    }
+    if (bestTileToMoveTo != null) {
+        bestTileToMoveTo.unit = soldier;
+        bestTileToMoveTo.tree = false;
+        bestTileToMoveTo.grave = false;
+    }
+    capitalTile.unit = null;
+}

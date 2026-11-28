@@ -65,6 +65,7 @@ export class gameEngine {
             }
         }
         else if (move.type == "capture") {
+            this.recalculateTerritories();
             this.state.selectedUnitKey = null;//deselect soldier
             console.log("Captured");
         }
@@ -99,7 +100,7 @@ export class gameEngine {
         }
     }
     recalculateTerritories(initilaSetup = false) {//connects the result from calculateTerritories to the game engine
-        let result = calculateTerritories(this.state.tiles, this.state.nextTerritoryId, initilaSetup);
+        let result = calculateTerritories(this.state.tiles, this.state.territories, this.state.nextTerritoryId, initilaSetup);
         this.state.territories = result.territories;
         this.state.nextTerritoryId = result.nextId;
     }
