@@ -7,13 +7,13 @@ import { getNeighbors } from "./map.js";
 //checks all condition and only return true if the move is valid
 export function isMoveValid(fromTile, toTile, state) {
     if (fromTile == undefined || toTile == undefined) {
-        return { isValid: false, reason: "Tile not existing" };
+        return { isValid: false, reason: "The tile is not existing" };
     }
     else if (fromTile == toTile) {
-        return { isValid: false, reason: "Can not move to the same tile" };
+        return { isValid: false, reason: "Can't move to the same tile" };
     }
     else if (fromTile.unit == null) {
-        return { isValid: false, reason: "No soldier on the tile" };
+        return { isValid: false, reason: "No available soldier on the tile" };
     }
     else if (fromTile.owner != state.currentPlayer) {
         return { isValid: false, reason: "This is not your soldier" }
@@ -27,19 +27,19 @@ export function isMoveValid(fromTile, toTile, state) {
     }
     if (toTile.owner == fromTile.owner) {
         if (toTile.territoryId != fromTile.territoryId) {
-            return { isValid: false, reason: "destination is another territory" };
+            return { isValid: false, reason: "Destination is another territory" };
         }
         let targetTileKey = hexKey(toTile.q, toTile.r);
         if (territory.capitalKey == targetTileKey) {
-            return { isValid: false, reason: "can not move to a capital" };
+            return { isValid: false, reason: "Can't move on a capital" };
         }
         if (toTile.castle == true) {
-            return { isValid: false, reason: " Can not move to castle" };
+            return { isValid: false, reason: " Can't move on a castle." };
         }
         if (toTile.unit != null) { //merging
             let totalStrength = fromTile.unit.strength + toTile.unit.strength;
             if (totalStrength > maxStrength) {
-                return { isValid: false, reason: "Can not exceed max strength" };
+                return { isValid: false, reason: "Can't exceed baron strength." };
             }
             return { isValid: true, type: "merge" };
         }
@@ -47,12 +47,12 @@ export function isMoveValid(fromTile, toTile, state) {
     }
     let isBordering = isTileBordersTerritory(toTile, territory, state.tiles);
     if (isBordering == false) { //checking if an attack is valid or not
-        return { isValid: false, reason: "Invalid target" };
+        return { isValid: false, reason: "Invalid target." };
     }
     let defenseStrength = getDefenseStrength(toTile, state.tiles, state.territories);
     let attackStrength = fromTile.unit.strength;
     if (attackStrength <= defenseStrength) {//attacking
-        return { isValid: false, reason: "Attackingstrength is too low" };
+        return { isValid: false, reason: "Attacker's strength is too low." };
     }
     return { isValid: true, type: "capture" };
 }

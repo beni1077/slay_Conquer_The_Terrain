@@ -1,6 +1,6 @@
 export let players = [];
 
-let playerColors = ["lightgreen", "tomato", "cornflowerblue", "orange", "mediumpurple", "pink"];
+let playerColors = ["#71b88b", "#ce8e73", "#e5cf56", "#6e9cdd", "#b58cda", "#db7777"];
 
 
 //creates the player infos as objects

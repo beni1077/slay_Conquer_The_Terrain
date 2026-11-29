@@ -51,12 +51,12 @@ export class gameEngine {
         }
         let move = isMoveValid(fromTile, toTile, this.state);
         if (move.isValid == false) { //validate move
-            console.log(move.reason);
+            drawRecruitmentMessage(move.reason);
             return;
         }
         let moved = executeMove(fromTile, toTile, move, this.state);
         if (moved == false) {
-            console.log("Move failed");
+            drawRecruitmentMessage("Move failed.");
             return;
         }
         if (move.type == "move") {
