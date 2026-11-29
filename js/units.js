@@ -8,6 +8,12 @@ export const unitNames = {
     3: "Knight",
     4: "Baron",
 };
+export const unitUpkeep = {
+    1: 2,
+    2: 6,
+    3: 18,
+    4: 54
+}
 
 //creates a unit with the given strength
 export function creatUnit(strength) {
