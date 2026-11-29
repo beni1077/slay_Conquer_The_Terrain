@@ -9,6 +9,7 @@ import { buildCastle } from "./buildings.js";
 import { generateStartingTrees, convertGravesToTrees, spreadTrees } from "./trees.js";
 import { processPlayerEconomy } from "./economy.js";
 import { performAiTurn } from "./ai.js";
+import { drawStatus, drawSelectedTerritory, drawSelectedTile, drawRecruitmentMessage, drawRecruitmentControls, drawGameResult, drawBuildingControls } from "./inspector.js";
 
 export class gameEngine {
     constructor(state, ctx) { //creates an initial object when a new instance of the class is created
@@ -194,7 +195,7 @@ export class gameEngine {
         if (humanPlayer.eliminated == true) { //check for ai win
             this.state.phase = "gameover";
             this.state.winner = null;
-            this.state.SelectedTile = null;
+            this.state.selectedTile = null;
             this.state.selectedUnitKey = null;
             console.log("Defeat")
             return true;
@@ -216,12 +217,10 @@ export class gameEngine {
         let recruitedUunit = recruitUnit(tile, territory, strenght, this.state.currentPlayer);
         if (recruitedUunit == true) {
             this.state.selectedUnitKey = null;
-            console.log("Recruited for 10 gold");
-            console.log(tile.unit);
-            console.log(territory.gold);
+            drawRecruitmentMessage("Peasant recruited.");
         }
         else {
-            console.log("Cant recruit");
+            drawRecruitmentMessage("Can't recruit here");
         }
     }
     handleCastleBuilding() { //handles castle building in engine
@@ -230,10 +229,10 @@ export class gameEngine {
         let builtCastle = buildCastle(currentTile, currentTerritory, this.state.currentPlayer);
         if (builtCastle == true) {
             this.state.selectedUnitKey = null; //deselecting after building
-            console.log("castle built");
+            drawRecruitmentMessage("Castle built.");
         }
         else {
-            console.log("Can not build castle here");
+            drawRecruitmentMessage("Can't build castle here.");
         }
     }
     recalculateTerritories(initilaSetup = false) {//connects the result from calculateTerritories to the game engine
@@ -264,6 +263,7 @@ export class gameEngine {
 
     //input, update, draw mathods as main engine
     input(action) {
+        drawRecruitmentMessage("")
         this.update(action);
         this.draw();
     }
@@ -294,6 +294,13 @@ export class gameEngine {
     }
     draw() {
         drawMap(this.ctx, this.state.selectedTile, this.state.territories, this.state.selectedUnitKey);
+        drawStatus(this.state);
+        let selectedTile = this.getSelectedTile();
+        let selectedTerritory = this.getSelectedTerritory();
+        drawSelectedTerritory(selectedTerritory, this.state);
+        drawSelectedTile(selectedTile, this.state);
+        drawRecruitmentControls(selectedTile, selectedTerritory, this.state);
+        drawBuildingControls(selectedTile, selectedTerritory, this.state);
+        drawGameResult(this.state);
     }
-
 }

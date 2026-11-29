@@ -4,6 +4,12 @@ import { createGameState } from "./state.js";
 
 const canvas = document.getElementById("gameBoard");
 const ctx = canvas.getContext("2d");
+const aiCountSelect = document.getElementById("aiCount");
+const newGameButton = document.getElementById("newGame");
+const endTurnButton = document.getElementById("endTurn");
+const castleButton = document.getElementById("buildCastle");
+const playAgainButton = document.getElementById("playAgain");
+const recruitmentButton = document.getElementById("recruit")
 let state = createGameState();
 let game = new gameEngine(state, ctx);
 houseImage.onload = function drawHouse() {
@@ -39,31 +45,46 @@ canvas.addEventListener("click", function mouseClick(event) {
     }
     game.input(action);
 })
-document.addEventListener("keydown", function recruitInput(event) {
-    if (event.key == "r") {
-        let action = {
-            type: "recruitUnit",
-            strength: 1
-        }
-        game.input(action);
+newGameButton.addEventListener("click", function newGame(event) {
+    let aiCount = parseInt(aiCountSelect.value);
+    let action = {
+        type: "newGame",
+        aiCount: aiCount
     }
-    if (event.key == "c") {
-        let action = {
-            type: "buildCastle",
-        }
-        game.input(action);
-    }
-    if (event.key == "e") {
-        let action = {
-            type: "endTurn",
-        }
-        game.input(action);
-    }
+    game.input(action);
 })
+endTurnButton.addEventListener("click", function endTurn(event) {
+    let action = {
+        type: "endTurn"
+    }
+    game.input(action);
+})
+recruitmentButton.addEventListener("click", function recruitment(event) {
+    let action = {
+        type: "recruitUnit",
+        strength: 1
+    }
+    game.input(action);
+})
+castleButton.addEventListener("click", function buildCastle(event) {
+    let action = {
+        type: "buildCastle"
+    }
+    game.input(action);
+})
+playAgainButton.addEventListener("click", function playAgain(event) {
+    let aiCount = parseInt(aiCountSelect.value)
+    let action = {
+        type: "newGame",
+        aiCount: aiCount
+    }
+    game.input(action);
+})
+
 
 let action = {
     type: "newGame",
-    aiCount: 3
+    aiCount: parseInt(aiCountSelect.value)
 }
 game.input(action);
 

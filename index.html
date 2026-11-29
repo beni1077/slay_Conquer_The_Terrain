@@ -9,9 +9,59 @@
 </head>
 
 <body>
-    <header>Slay: Conqueror The Terrain</header>
-
-    <canvas id="gameBoard" width="1500" height="1250"></canvas>
+    <header>
+        <h1>Slay: Conquer The terrain</h1>
+    </header>
+    <main>
+        <section class="panel">
+            <div class="tools">
+                <label for="aiCount">AI opponents</label>
+                <select id="aiCount">
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3" selected>3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                </select>
+                <button id="newGame">New Game</button>
+                <button id="endTurn">End Turn</button>
+            </div>
+            <p id="status"></p>
+            <div class="fullBoard">
+                <canvas id="gameBoard" width="1500" height="1250">
+                </canvas>
+            </div>
+            <section id="gameResult" hidden>
+                <h2 id="resultTitle"></h2>
+                <p id="resultMessage"></p>
+                <button id="playAgain">Play Again</button>
+            </section>
+        </section>
+        <aside class="panel">
+            <h2>Selected Territory</h2>
+            <div id="selectedTerritory"></div>
+            <hr>
+            <h2>Selected Tile</h2>
+            <div id="inspector"></div>
+            <hr>
+            <h2>Recruitment</h2>
+            <button id="recruit" disabled>
+                Buy Peasant
+            </button>
+            <hr>
+            <h2>Buildings</h2>
+            <button id="buildCastle" disabled>
+                Build Castle
+            </button>
+            <p id="recruitmentMessage"></p>
+            <hr>
+            <h2>Soldier Upkeep</h2>
+            <p>Peasant = 2</p>
+            <p>Spearman = 6</p>
+            <p>Knight = 18</p>
+            <p>Baron = 54</p>
+        </aside>
+    </main>
     <script type="module" src="js/game.js"></script>
 </body>
 
