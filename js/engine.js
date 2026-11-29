@@ -5,6 +5,7 @@ import { createPlayers } from "./player.js";
 import { calculateTerritories, getTileTerritory } from "./territory.js";
 import { recruitUnit, unitNames } from "./units.js";
 import { isMoveValid, executeMove } from "./combat.js";
+import { buildCastle } from "./buildings.js";
 
 export class gameEngine {
     constructor(state, ctx) { //creates an initial object when a new instance of the class is created
@@ -99,6 +100,18 @@ export class gameEngine {
             console.log("Cant recruit");
         }
     }
+    handleCastleBuilding() { //handles castle building in engine
+        let currentTile = this.getSelectedTile();
+        let currentTerritory = this.getSelectedTerritory();
+        let builtCastle = buildCastle(currentTile, currentTerritory, this.state.currentPlayer);
+        if (builtCastle == true) {
+            this.state.selectedUnitKey = null; //deselecting after building
+            console.log("castle built");
+        }
+        else {
+            console.log("Can not build castle here");
+        }
+    }
     recalculateTerritories(initilaSetup = false) {//connects the result from calculateTerritories to the game engine
         let result = calculateTerritories(this.state.tiles, this.state.territories, this.state.nextTerritoryId, initilaSetup);
         this.state.territories = result.territories;
@@ -141,6 +154,9 @@ export class gameEngine {
                 break;
             case "recruitUnit":
                 this.handleRecruitment(action.strength);
+                break;
+            case "buildCastle":
+                this.handleCastleBuilding();
                 break;
             default: console.log("I messed up something...unknown action", action.type);
         }

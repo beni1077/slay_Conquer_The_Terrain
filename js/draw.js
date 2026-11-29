@@ -12,6 +12,9 @@ export const knightImage = new Image();
 knightImage.src = "./images/knight.png";
 export const baronImage = new Image();
 baronImage.src = "./images/baron.png";
+export const castleImage = new Image();
+castleImage.src = "./images/castle.png";
+
 const soldeirImages = {
     1: peasantImage,
     2: spearmanImage,
@@ -43,7 +46,7 @@ export function drawHexagon(ctx, x, y, size, color) {
     ctx.stroke();
 }
 
-//drawing multiple hexagons
+//drawing multiple hexagons and all the objects
 export function drawMap(ctx, selectedTile, territories, selectedUnitKey) {
     ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
     for (let tile of tiles.values()) {
@@ -78,6 +81,7 @@ export function drawMap(ctx, selectedTile, territories, selectedUnitKey) {
 
         drawHexagon(ctx, position.x, position.y, hexSize, color)
     }
+    drawCastles(ctx);
     drawSoldeirs(ctx);
     drawCapital(ctx, territories);
 }
@@ -120,5 +124,16 @@ function drawSoldeirs(ctx) {
         }
         drawImage(ctx, image, position.x, position.y);
         ctx.globalAlpha = 1;
+    }
+}
+
+//drawing the castle if needed
+function drawCastles(ctx) {
+    for (let tile of tiles.values()) {
+        if (tile.castle == false) {
+            continue;
+        }
+        let position = hexToPixel(tile.q, tile.r);
+        drawImage(ctx, castleImage, position.x, position.y);
     }
 }
