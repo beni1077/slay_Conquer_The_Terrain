@@ -1,12 +1,14 @@
-import { drawMap } from "./draw.js";
+import { drawMap, treeImage } from "./draw.js";
 import { hexKey, pixelToHex } from "./hex.js";
 import { generateMap } from "./map.js";
-import { createPlayers } from "./player.js";
+import { createPlayers, countPlayerTiles } from "./player.js";
 import { calculateTerritories, getTileTerritory } from "./territory.js";
-import { recruitUnit, unitNames } from "./units.js";
+import { recruitUnit, unitNames, resetMovement } from "./units.js";
 import { isMoveValid, executeMove } from "./combat.js";
 import { buildCastle } from "./buildings.js";
-import { generateStartingTrees } from "./trees.js";
+import { generateStartingTrees, convertGravesToTrees, spreadTrees } from "./trees.js";
+import { processPlayerEconomy } from "./economy.js";
+import { performAiTurn } from "./ai.js";
 
 export class gameEngine {
     constructor(state, ctx) { //creates an initial object when a new instance of the class is created
@@ -87,6 +89,127 @@ export class gameEngine {
         let territory = getTileTerritory(tile, this.state.territories);
         return territory;
     }
+    getNextPlayer() { //returns the id of the next player
+        let currentIndex = 0;
+        for (let i = 0; i < this.state.players.length; i++) { //find the current playerr's positionin the array
+            if (this.state.players[i].id == this.state.currentPlayer) {
+                currentIndex = i;
+                break;
+            }
+        }
+        let nextIndex = currentIndex;
+        for (let i = 0; i < this.state.players.length; i++) { //searches for next surviving player
+            nextIndex += 1;
+            if (nextIndex >= this.state.players.length) {
+                nextIndex = 0;
+            }
+            let nextPlayer = this.state.players[nextIndex];
+            if (nextPlayer.eliminated == false) {
+                return nextPlayer.id
+            }
+        }
+        return null;
+    }
+    finishPlayerTurn() { //end the player's turn and selects next player
+        if (this.state.phase != "playing") {
+            return
+        }
+        if (this.checkGameOver() == true) {
+            return;
+        }
+        let currentPlayer = this.state.currentPlayer;
+        let convertedGraves = convertGravesToTrees(this.state, currentPlayer);
+        let economyDetails = processPlayerEconomy(this.state, currentPlayer);
+        let nextPlayer = this.getNextPlayer();
+        if (nextPlayer == null) {
+            return;
+        }
+        if (nextPlayer == this.state.players[0].id) {
+            spreadTrees(this.state);
+            this.state.turn += 1;
+        }
+        this.state.currentPlayer = nextPlayer;
+        resetMovement(this.state, this.state.currentPlayer);
+        this.state.selectedTile = null; //deselect tile
+        this.state.selectedUnitKey = null;//deseelct unit
+        console.log(economyDetails);
+        console.log("Converted graves: " + convertedGraves)
+        console.log("Round: " + this.state.turn);
+        console.log("Current player: " + this.state.currentPlayer);
+    }
+    performCurrentAiTurn() { //runs ai turn
+        function updateTerritories() {
+            engine.recalculateTerritories();
+        }
+        let engine = this;
+        let aiDetails = performAiTurn(this.state, updateTerritories);
+        console.log("AI player: " + this.state.currentPlayer);
+        console.log(aiDetails);
+    }
+    endTurn() { //connects all end turn actions together
+        if (this.state.phase != "playing") {
+            return;
+        }
+        if (this.state.currentPlayer != 0) {
+            return;
+        }
+        if (this.checkGameOver() == true) {
+            return
+        }
+        this.finishPlayerTurn();
+        while (this.state.currentPlayer != 0 && this.state.phase == "playing") {
+            this.performCurrentAiTurn();
+            if (this.state.phase == "gameover") {
+                return
+            }
+            this.finishPlayerTurn();
+        }
+    }
+    updateEliminatedPlayers() { //looks through the player and checks if someone was eliminated
+        for (let player of this.state.players) {
+            let tileCount = countPlayerTiles(this.state.tiles, player.id);
+            if (tileCount == 0) {
+                player.eliminated = true;
+            }
+            else {
+                player.eliminated = false;
+            }
+        }
+    }
+    countSurvivingAi() { //count how many ai players are not eliminated
+        let survivingAi = 0;
+        for (let player of this.state.players) {
+            if (player.isHuman == false && player.eliminated == false) {
+                survivingAi += 1;
+            }
+        }
+        return survivingAi;
+    }
+    checkGameOver() { //checks if the human or ai won, or if the game could continue
+        if (this.state.phase == "gameover") {
+            return true;
+        }
+        this.updateEliminatedPlayers();
+        let humanPlayer = this.state.players[0];
+        if (humanPlayer.eliminated == true) { //check for ai win
+            this.state.phase = "gameover";
+            this.state.winner = null;
+            this.state.SelectedTile = null;
+            this.state.selectedUnitKey = null;
+            console.log("Defeat")
+            return true;
+        }
+        let survivingAi = this.countSurvivingAi();
+        if (survivingAi == 0) { //check for human win
+            this.state.phase = "gameover";
+            this.state.winner = humanPlayer.id;
+            this.state.selectedTile = null;
+            this.state.selectedUnitKey = null;
+            console.log("Victory");
+            return true;
+        }
+        return false;
+    }
     handleRecruitment(strenght) {//handles recruiting in engine
         let tile = this.getSelectedTile();
         let territory = this.getSelectedTerritory();
@@ -117,6 +240,9 @@ export class gameEngine {
         let result = calculateTerritories(this.state.tiles, this.state.territories, this.state.nextTerritoryId, initilaSetup);
         this.state.territories = result.territories;
         this.state.nextTerritoryId = result.nextId;
+        if (initilaSetup == false) {
+            this.checkGameOver();
+        }
     }
     newGame(aiCount) { //resets everything for a new game
         if ((aiCount != 1 && aiCount != 2 && aiCount != 3 && aiCount != 4 && aiCount != 5)) {
@@ -159,6 +285,9 @@ export class gameEngine {
                 break;
             case "buildCastle":
                 this.handleCastleBuilding();
+                break;
+            case "endTurn":
+                this.endTurn();
                 break;
             default: console.log("I messed up something...unknown action", action.type);
         }

@@ -53,6 +53,12 @@ document.addEventListener("keydown", function recruitInput(event) {
         }
         game.input(action);
     }
+    if (event.key == "e") {
+        let action = {
+            type: "endTurn",
+        }
+        game.input(action);
+    }
 })
 
 let action = {

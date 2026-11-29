@@ -10,7 +10,8 @@ export function createPlayers(aiCount) {
         id: 0,
         name: "Player",
         color: playerColors[0],
-        isHuman: true
+        isHuman: true,
+        eliminated: false
     }
     players.push(humanPlayer);
 
@@ -19,7 +20,8 @@ export function createPlayers(aiCount) {
             id: i,
             name: "AI" + i,
             color: playerColors[i],
-            isHuman: false
+            isHuman: false,
+            eliminated: false
         }
         players.push(aiPlayer)
     }
@@ -33,4 +35,15 @@ export function getPlayer(id) {
         }
     }
     return undefined;
+}
+
+//counts the given player's owned tiles
+export function countPlayerTiles(tiles, playerId) {
+    let tileCount = 0;
+    for (let tile of tiles.values()) {
+        if (tile.owner == playerId) {
+            tileCount += 1;
+        }
+    }
+    return tileCount;
 }

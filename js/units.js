@@ -80,3 +80,11 @@ export function recruitUnit(tile, territory, strenght, currentPlayer) {
     tile.unit = creatUnit(strenght);
     return true;
 }
+//resets unit movements of a player
+export function resetMovement(state, playerId) {
+    for (let tile of state.tiles.values()) {
+        if (tile.owner == playerId && tile.unit != null) {
+            tile.unit.moved = false;
+        }
+    }
+}

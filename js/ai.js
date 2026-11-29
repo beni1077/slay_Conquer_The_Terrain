@@ -388,6 +388,9 @@ export function performAiTurn(state, recalculateTerritories) {
             continue;
         }
         performSoldierAction(soldierTile, state, recalculateTerritories, report);
+        if (state.phase == "gameover") {
+            return report;
+        }
     }
     let currentTerritories = getActiveTerritories(state);
     for (let territory of currentTerritories) {
