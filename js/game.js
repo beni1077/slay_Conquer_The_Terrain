@@ -1,4 +1,4 @@
-import { castleImage, houseImage, peasantImage, spearmanImage, knightImage, baronImage } from "./draw.js";
+import { graveImage, treeImage, castleImage, houseImage, peasantImage, spearmanImage, knightImage, baronImage } from "./draw.js";
 import { gameEngine } from "./engine.js";
 import { createGameState } from "./state.js";
 
@@ -22,6 +22,12 @@ baronImage.onload = function drawBaron() {
     game.draw();
 }
 castleImage.onload = function drawCastle() {
+    game.draw();
+}
+treeImage.onload = function drawTree() {
+    game.draw();
+}
+graveImage.onload = function drawGrave() {
     game.draw();
 }
 

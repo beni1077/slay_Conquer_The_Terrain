@@ -6,6 +6,7 @@ import { calculateTerritories, getTileTerritory } from "./territory.js";
 import { recruitUnit, unitNames } from "./units.js";
 import { isMoveValid, executeMove } from "./combat.js";
 import { buildCastle } from "./buildings.js";
+import { generateStartingTrees } from "./trees.js";
 
 export class gameEngine {
     constructor(state, ctx) { //creates an initial object when a new instance of the class is created
@@ -132,6 +133,7 @@ export class gameEngine {
         this.state.territories = new Map();
         this.state.nextTerritoryId = 1;
         this.recalculateTerritories(true);
+        generateStartingTrees(this.state);
     }
 
     //input, update, draw mathods as main engine

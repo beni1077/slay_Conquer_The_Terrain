@@ -14,6 +14,10 @@ export const baronImage = new Image();
 baronImage.src = "./images/baron.png";
 export const castleImage = new Image();
 castleImage.src = "./images/castle.png";
+export const treeImage = new Image();
+treeImage.src = "./images/tree.png";
+export const graveImage = new Image();
+graveImage.src = "./images/grave.png";
 
 const soldeirImages = {
     1: peasantImage,
@@ -81,6 +85,7 @@ export function drawMap(ctx, selectedTile, territories, selectedUnitKey) {
 
         drawHexagon(ctx, position.x, position.y, hexSize, color)
     }
+    drawTreeAndGrave(ctx);
     drawCastles(ctx);
     drawSoldeirs(ctx);
     drawCapital(ctx, territories);
@@ -135,5 +140,21 @@ function drawCastles(ctx) {
         }
         let position = hexToPixel(tile.q, tile.r);
         drawImage(ctx, castleImage, position.x, position.y);
+    }
+}
+
+//drawing tree and graves where needed
+function drawTreeAndGrave(ctx) {
+    for (let tile of tiles.values()) {
+        if (tile.tree == false && tile.grave == false) {
+            continue;
+        }
+        let position = hexToPixel(tile.q, tile.r);
+        if (tile.tree == true) {
+            drawImage(ctx, treeImage, position.x, position.y);
+        }
+        if (tile.grave == true) {
+            drawImage(ctx, graveImage, position.x, position.y);
+        }
     }
 }
