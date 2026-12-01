@@ -66,6 +66,9 @@ export function executeMove(fromTile, toTile, move, state) {
     if (move.type == "move") {
         toTile.unit = soldier;
         fromTile.unit = null;
+        if (toTile.tree == true || toTile.grave == true) {
+            toTile.unit.moved = true;
+        }
         toTile.tree = false;
         toTile.grave = false;
         return true;
@@ -108,8 +111,8 @@ export function getDefenseStrength(tile, tiles, territories) {
         return 0;
     }
     let defenseStrength = 0;
+    let terrainDetails = getTerrainDetails(tile.terrain);//unit standing ona tile
     if (tile.unit != null) {
-        let terrainDetails = getTerrainDetails(tile.terrain);//unit standing ona tile
         defenseStrength = tile.unit.strength + terrainDetails.defense;
     }
     let territory = territories.get(tile.territoryId);
@@ -119,8 +122,11 @@ export function getDefenseStrength(tile, tiles, territories) {
             defenseStrength = 1
         }
     }
-    if (tile.castle == true && castleDefense > defenseStrength) {//castle defense
-        defenseStrength = castleDefense;
+    if (tile.castle == true) {//castle defense
+        let totalCastleDefense = castleDefense + terrainDetails.defense;
+        if (totalCastleDefense > defenseStrength) {
+            defenseStrength = totalCastleDefense;
+        }
     }
     let neighbors = getNeighbors(tile.q, tile.r);
     for (let neighbor of neighbors) {

@@ -15,6 +15,7 @@ export class gameEngine {
     constructor(state, ctx) { //creates an initial object when a new instance of the class is created
         this.state = state;
         this.ctx = ctx;
+        this.startingMap = null;
     }
     handleCanvasClick(x, y) { //handles mouse click and selects clicked tile
         let mousePosition = pixelToHex(x, y);
@@ -74,6 +75,33 @@ export class gameEngine {
             this.state.selectedUnitKey = null;//deselect soldier
             console.log("Captured");
         }
+    }
+    saveStartingMap() { //saves the current maps clone
+        this.startingMap = {
+            tiles: structuredClone(this.state.tiles),
+            territories: structuredClone(this.state.territories),
+            nextTerritoryId: this.state.nextTerritoryId,
+            aiCount: this.state.players.length - 1
+        }
+    }
+    replayMap() { //restores the map and resets everything else
+        if (this.startingMap == null) {
+            return;
+        }
+        let savedTiles = structuredClone(this.startingMap.tiles);
+        this.state.tiles.clear();
+        for (let [key, tile] of savedTiles) {
+            this.state.tiles.set(key, tile);
+        }
+        createPlayers(this.startingMap.aiCount);
+        this.state.territories = structuredClone(this.startingMap.territories);
+        this.state.nextTerritoryId = this.startingMap.nextTerritoryId;
+        this.state.selectedTile = null;
+        this.state.selectedUnitKey = null;
+        this.state.currentPlayer = 0;
+        this.state.turn = 1;
+        this.state.phase = "playing";
+        this.state.winner = null;
     }
     getSelectedTile() { //return selected tile if exists
         if (this.state.selectedTile == null) {
@@ -259,6 +287,7 @@ export class gameEngine {
         this.state.nextTerritoryId = 1;
         this.recalculateTerritories(true);
         generateStartingTrees(this.state);
+        this.saveStartingMap();
     }
 
     //input, update, draw mathods as main engine
@@ -270,6 +299,10 @@ export class gameEngine {
     update(action) {
         if (action.type == "newGame") {
             this.newGame(action.aiCount);
+            return;
+        }
+        if (action.type == "replayMap") {
+            this.replayMap();
             return;
         }
         if (this.state.phase == "gameover") {

@@ -111,9 +111,6 @@ function recruitForTerritory(territory, state) {
             continue;
         }
         let currentScore = 0;
-        if (currentTile.tree == true) {
-            currentScore += 6;
-        }
         let targetTiles = getEnemyNeighbors(currentTile);
         for (let targetTile of targetTiles) { //calculate recruitment position scores
             let defense = getDefenseStrength(targetTile, state.tiles, state.territories);

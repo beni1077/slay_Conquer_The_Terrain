@@ -32,7 +32,7 @@ export function getRecruitmentCost(tile, strength) {
     if (tile == null || tile == undefined || strength != 1) {
         return null;
     }
-    if (tile.unit != null || tile.castle == true || tile.grave == true) {
+    if (tile.unit != null || tile.castle == true || tile.grave == true || tile.tree == true) {
         return null;
     }
     return unitCosts[1];
@@ -58,7 +58,7 @@ export function canRecruit(tile, territory, strenght, currentPlayer) {
     if (strenght != 1) {
         return false;
     }
-    if (tile.unit != null || tile.castle == true || tile.grave == true) {
+    if (tile.unit != null || tile.castle == true || tile.grave == true || tile.tree == true) {
         return false;
     }
     let key = hexKey(tile.q, tile.r);
@@ -68,7 +68,7 @@ export function canRecruit(tile, territory, strenght, currentPlayer) {
     return territory.gold >= unitCosts[1];
 }
 
-//recruits unit and clears tree on the given tile
+//recruits unit on the given tile
 export function recruitUnit(tile, territory, strenght, currentPlayer) {
     let isRecruitmentAllowed = canRecruit(tile, territory, strenght, currentPlayer);
 
@@ -76,7 +76,6 @@ export function recruitUnit(tile, territory, strenght, currentPlayer) {
         return false;
     }
     territory.gold -= unitCosts[1];
-    tile.tree = false;
     tile.unit = creatUnit(strenght);
     return true;
 }

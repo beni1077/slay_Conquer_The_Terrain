@@ -38,7 +38,7 @@ export function canBuildCastle(tile, territory, currentPlayer) {
     if (tile.territoryId != territory.id) {
         return false;
     }
-    if (tile.unit != null || tile.castle == true || tile.grave == true) {
+    if (tile.unit != null || tile.tree == true || tile.castle == true || tile.grave == true) {
         return false;
     }
     let key = hexKey(tile.q, tile.r);

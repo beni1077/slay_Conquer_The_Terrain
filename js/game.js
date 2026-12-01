@@ -10,6 +10,12 @@ const endTurnButton = document.getElementById("endTurn");
 const castleButton = document.getElementById("buildCastle");
 const playAgainButton = document.getElementById("playAgain");
 const recruitmentButton = document.getElementById("recruit")
+const replayMapButton = document.getElementById("replayMap");
+const replayAgainButton = document.getElementById("replayAgain");
+const rulesButton = document.getElementById("rulesButton");
+const closeRulesButton = document.getElementById("closeRulesButton");
+const gameRules = document.getElementById("gameRules")
+
 let state = createGameState();
 let game = new gameEngine(state, ctx);
 houseImage.onload = function drawHouse() {
@@ -47,6 +53,9 @@ hillsImage.onload = function drawHills() {
 }
 
 canvas.addEventListener("click", function mouseClick(event) {
+    if (gameRules.hidden == false) {
+        return;
+    }
     let action = {
         type: "canvasClick",
         x: event.offsetX,
@@ -55,6 +64,9 @@ canvas.addEventListener("click", function mouseClick(event) {
     game.input(action);
 })
 newGameButton.addEventListener("click", function newGame(event) {
+    if (gameRules.hidden == false) {
+        return;
+    }
     let aiCount = parseInt(aiCountSelect.value);
     let action = {
         type: "newGame",
@@ -62,13 +74,43 @@ newGameButton.addEventListener("click", function newGame(event) {
     }
     game.input(action);
 })
+replayMapButton.addEventListener("click", function repayMap(event) {
+    if (gameRules.hidden == false) {
+        return;
+    }
+    let action = {
+        type: "replayMap",
+    }
+    game.input(action);
+})
+replayAgainButton.addEventListener("click", function repayAgain(event) {
+    if (gameRules.hidden == false) {
+        return;
+    }
+    let action = {
+        type: "replayMap",
+    }
+    game.input(action);
+})
+rulesButton.addEventListener("click", function openRules(event) {
+    gameRules.hidden = false;
+})
+closeRulesButton.addEventListener("click", function closeRules(event) {
+    gameRules.hidden = true;
+})
 endTurnButton.addEventListener("click", function endTurn(event) {
+    if (gameRules.hidden == false) {
+        return;
+    }
     let action = {
         type: "endTurn"
     }
     game.input(action);
 })
 recruitmentButton.addEventListener("click", function recruitment(event) {
+    if (gameRules.hidden == false) {
+        return;
+    }
     let action = {
         type: "recruitUnit",
         strength: 1
@@ -76,12 +118,18 @@ recruitmentButton.addEventListener("click", function recruitment(event) {
     game.input(action);
 })
 castleButton.addEventListener("click", function buildCastle(event) {
+    if (gameRules.hidden == false) {
+        return;
+    }
     let action = {
         type: "buildCastle"
     }
     game.input(action);
 })
 playAgainButton.addEventListener("click", function playAgain(event) {
+    if (gameRules.hidden == false) {
+        return;
+    }
     let aiCount = parseInt(aiCountSelect.value)
     let action = {
         type: "newGame",

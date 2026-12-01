@@ -100,8 +100,8 @@ export function generateMap(minTileNumber, maxTileNumber, players) {
     let targetSize = randomInt(minTileNumber, maxTileNumber);
 
     growMainIsland(targetSize);
-    generateTerrain(tiles);
     let regions = assingStartingTerritories(players);
+    generateTerrain(tiles);
 
     return regions;
 }

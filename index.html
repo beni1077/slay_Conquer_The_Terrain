@@ -24,18 +24,102 @@
                     <option value="5">5</option>
                 </select>
                 <button id="newGame">New Game</button>
+                <button id="replayMap">Replay Map</button>
                 <button id="endTurn">End Turn</button>
+                <button id="rulesButton">Rules</button>
             </div>
             <p id="status"></p>
             <div class="fullBoard">
                 <canvas id="gameBoard" width="1500" height="1250">
                 </canvas>
+                <section id="gameResult" hidden>
+                    <h2 id="resultTitle"></h2>
+                    <p id="resultMessage"></p>
+                    <button id="playAgain">New Game</button>
+                    <button id="replayAgain">Replay Map</button>
+                </section>
+                <section id="gameRules">
+                    <h2>How to play</h2>
+                    <h3>How to win</h3>
+                    <p>Conquer the island by capturing enemy territories and eliminating all opponents. You win when you
+                        are the only remaining
+                        player and lose when all your land is captured.</p>
+                    <h3>Territories</h3>
+                    <p>A territory consists of two or more connected tiles of the same color. Each territory has a
+                        capital and its own
+                        treasury.</p>
+                    <ul>
+                        <li>Connecting two friendly territories combines their treasuries.</li>
+                        <li>Cutting a territory into separate parts divides its economy.</li>
+                        <li>Capturing a capital destroys the territory's stored gold.</li>
+                        <li>Isolated single tiles cannot generate income, recruit soldiers or construct castles.</li>
+                    </ul>
+                    <h3>Soldiers</h3>
+                    <p>Peasants can be purchased for 10 gold. Stronger soldiers are created by combining weaker ones.
+                        Every soldier has an upkeep which is paid every turn.</p>
+                    <ul>
+                        <li>Peasant: 1 Strength | 2 gold/turn</li>
+                        <li>Spearman: 2 Strength | 6 gold/turn</li>
+                        <li>Knight: 3 Strength | 18 gold/turn</li>
+                        <li>Baron: 4 Strength | 54 gold/turn</li>
+                    </ul>
+                    <p>Soldiers can move freely within their own connected territory before attacking. They can capture
+                        any neutral or enemy
+                        tile bordering their territory, provided their strength is greater than the tile's defense.
+
+                        Soldiers protect their own tile and neighboring friendly tiles. After capturing a tile, or
+                        clearing a tree a soldier cannot move or attack
+                        again until the next turn.</p>
+                    <h3>Economy</h3>
+                    <p>Each active territory generates income from its tiles. Gold is collected and soldier upkeep is
+                        deducted at the end of
+                        the player's turn.
+
+                        If a territory cannot afford its soldiers, all its soldiers die, leaving graves, and its
+                        treasury is emptied.</p>
+                    <h3>Terrain</h3>
+                    <p>Different terrain types provide economic and defensive advantages.</p>
+                    <ul>
+                        <li>Grassland: 1 income | 0 defense bonus</li>
+                        <li>Plains: 2 income | 0 defense bonus</li>
+                        <li>Forest: 1 income | 1 defense bonus</li>
+                        <li>Hills: 1 income | 1 defense bonus</li>
+                    </ul>
+                    <p>Terrain defense bonuses apply to soldiers and eligible castles occupying the tile, but not to
+                        neighboring tiles.
+
+                        Special terrain only appears outside the players' starting territories.</p>
+                    <h3>Castles</h3>
+                    <p>Castles cost 15 gold and require no upkeep. A maximum of two castles can be constructed per
+                        territory.
+
+                        A castle provides two points of defense to its own tile and neighboring friendly tiles. Castles
+                        built on hills have three points of local defense but still provide only two to their neighbors.
+
+                        Castles cannot be constructed on forests, plains or tiles occupied by soldiers, capitals, trees
+                        or graves.
+
+                        Defensive strength does not stack. Only the highest applicable defense value is used.</p>
+                    <h3>Trees and graves</h3>
+                    <p>Trees spread naturally between rounds and prevent tiles from generating income. They can be
+                        removed by moving a soldier onto their tile. But it consumes the soldier's action.
+
+                        Graves appear when soldiers die from bankruptcy and eventually turn into trees. Existing
+                        soldiers can remove graves by moving onto them, but it costs their action.
+
+                        Forest terrain is permanent and cannot be removed like ordinary trees.</p>
+                    <h3>Turns</h3>
+                    <p>During your turn, you can recruit, move and combine soldiers, capture land and construct castles.
+
+                        Press "End Turn" when you have finished. All surviving opponents then take their turns
+                        automatically.</p>
+                    <h3>Restarting</h3>
+                    <p>"New Game" button generates a new island with the selected number of opponents.
+
+                        "Replay Map" restarts the current island in its original state</p>
+                    <button id="closeRulesButton">Continue</button>
+                </section>
             </div>
-            <section id="gameResult" hidden>
-                <h2 id="resultTitle"></h2>
-                <p id="resultMessage"></p>
-                <button id="playAgain">Play Again</button>
-            </section>
         </section>
         <aside class="panel">
             <h2>Selected Territory</h2>

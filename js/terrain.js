@@ -3,8 +3,8 @@ import { hexKey } from "./hex.js";
 import { getNeighbors } from "./map.js";
 
 const plainsDistributionPercentage = 0.08;
-const forestDistributionPercentage = 0.07;
-const hillDistributionPercentage = 0.05;
+const forestDistributionPercentage = 0.06;
+const hillDistributionPercentage = 0.03;
 
 const groupDistributinChances = [1, 1, 1, 1, 1, 1, 2, 2, 2, 3];
 
@@ -19,7 +19,7 @@ export const terrainTypes = {
         name: "Plains",
         income: 2,
         defense: 0,
-        allowCastle: true
+        allowCastle: false
     },
     forest: {
         name: "Forest",
@@ -30,8 +30,8 @@ export const terrainTypes = {
     hills: {
         name: "Hills",
         income: 1,
-        defense: 2,
-        allowCastle: false
+        defense: 1,
+        allowCastle: true
     }
 }
 
@@ -50,7 +50,7 @@ function getAvailableTiles(tiles) {
     let availableTiles = [];
 
     for (let tile of tiles.values()) {
-        if (tile.terrain == "grass") {
+        if (tile.terrain == "grass" && tile.owner == null) {
             availableTiles.push(tile);
         }
     }
@@ -102,7 +102,7 @@ function placeTerrain(tiles, terrainType, targetAmount) {
                 for (let neighbor of neighbors) {
                     let key = hexKey(neighbor.q, neighbor.r);
 
-                    if (neighbor.terrain == "grass" && usedTiles.has(key) == false) {
+                    if (neighbor.terrain == "grass" && neighbor.owner == null && usedTiles.has(key) == false) {
                         candidates.push(neighbor);
                     }
                 }
