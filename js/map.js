@@ -241,6 +241,9 @@ export function chooseTerritoryStartingTiles(startingTilesCount) {
             }
             //choosing the best candidate
             let distance = distanceToClosestStartingTile(candidate, startingTiles);
+            if (startingTiles.length > 0 && distance < 2) {
+                continue;
+            }
             let score = distance + Math.random() * 2;
             if (bestTile == null || score > bestScore) {
                 bestScore = score;
@@ -294,6 +297,9 @@ function assingStartingTerritories(players) {
                     if (neighbor.owner != null) {
                         continue;
                     }
+                    if (disconnectStartingTerritories(neighbor, region) == true) {
+                        continue;
+                    }
                     let key = hexKey(neighbor.q, neighbor.r)
                     neutralFrontier.set(key, neighbor);
                 }
@@ -318,6 +324,17 @@ function assingStartingTerritories(players) {
         }
     }
     return regions;
+}
+
+function disconnectStartingTerritories(tile, territory) {
+    let neighbors = getNeighbors(tile.q, tile.r);
+
+    for (let neighbor of neighbors) {
+        if (neighbor.owner == territory.owner && territory.tiles.includes(neighbor) == false) {
+            return true;
+        }
+    }
+    return false;
 }
 
 //counts friendly neighboring tiles

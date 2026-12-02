@@ -276,7 +276,18 @@ export class gameEngine {
             aiCount = 5;
         }
         createPlayers(aiCount);
-        generateMap(180, 240, this.state.players);
+        let minTileNumber = 180;
+        let maxTileNumber = 240;
+
+        if (aiCount == 4) {
+            minTileNumber = 240;
+            maxTileNumber = 270
+        }
+        else if (aiCount == 5) {
+            minTileNumber = 270;
+            maxTileNumber = 300;
+        }
+        generateMap(minTileNumber, maxTileNumber, this.state.players);
         this.state.selectedTile = null;
         this.state.selectedUnitKey = null;
         this.state.currentPlayer = 0;
